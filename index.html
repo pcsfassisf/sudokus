@@ -48,7 +48,7 @@
                     src="./Logotip%20SFa.png" 
                     alt="Logotip CC Sant Francesc d'Assís - Ferreries" 
                     class="w-full h-full object-contain"
-                    onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2216%22 fill=%22%23ffffff%22/><text x=%2250%22 y=%2256%22 font-family=%22Georgia,serif%22 font-size=%2244%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%230f172a%22>Sf<tspan fill=%22%232ca0a8%22>a</tspan></text><text x=%2250%22 y=%2282%22 font-family=%22sans-serif%22 font-size=%229.5%22 text-anchor=%22middle%22 fill=%22%23334155%22>CC Sant Francesc</text></svg>';"
+                    onerror="handleLogoFallback(this)"
                 />
             </div>
             <div class="min-w-0">
@@ -330,6 +330,25 @@
         /* =========================================================================
            1. DICCIONARI MULTIIDIOMA (Català, Euskara, Galego, Castellà, Anglès)
            ========================================================================= */
+        const SFA_LOGO_SVG_URI = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 265">
+                <rect width="220" height="265" fill="#ffffff"/>
+                <!-- Tres traços superiors -->
+                <ellipse cx="126" cy="14" rx="3.2" ry="9.5" transform="rotate(-24 126 14)" fill="#0a0a0a"/>
+                <ellipse cx="174" cy="11" rx="3.2" ry="9.5" transform="rotate(24 174 11)" fill="#0a0a0a"/>
+                <ellipse cx="206" cy="33" rx="3.2" ry="9.5" transform="rotate(60 206 33)" fill="#0a0a0a"/>
+                <!-- Lletra f amb rínxol superior -->
+                <path d="M90 212 H132 V206 H120 V110 H145 V102 H120 V74 C120 45 145 36 164 46 C173 51 171 62 162 63 C155 64 150 59 152 53 C153 49 157 48 159 50 C158 45 148 45 145 53 C141 64 152 74 167 72 C185 70 194 54 184 39 C171 21 135 20 116 40 C105 51 102 67 102 88 V102 H86 V110 H102 V206 H90 Z" fill="#0a0a0a"/>
+                <!-- Lletra S estilitzada -->
+                <path d="M84 74 L81 96 H77 C72 80 60 72 46 72 C31 72 21 82 21 95 C21 109 33 116 53 124 C77 134 91 146 91 169 C91 195 70 214 43 214 C29 214 19 209 14 205 L10 212 H6 V174 H11 C16 194 29 207 46 207 C63 207 74 196 74 181 C74 165 62 157 41 148 C18 139 6 127 6 105 C6 82 24 65 48 65 C60 65 70 69 76 74 Z" fill="#0a0a0a"/>
+                <!-- Lletra a turquesa -->
+                <path d="M184 123 C154 121 132 142 132 167 C132 183 143 192 157 192 C169 192 178 184 183 173 C186 184 193 191 203 191 C212 191 217 183 217 170 H212 C211 178 208 182 204 182 C197 182 192 173 190 154 L188 144 H178 L180 158 C176 172 167 181 157 181 C148 181 143 174 143 163 C143 145 160 131 182 131 Z" fill="#259DA4"/>
+                <!-- Text institucional inferior -->
+                <text x="110" y="238" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" text-anchor="middle" fill="#0a0a0a">CC Sant Francesc</text>
+                <text x="110" y="260" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" text-anchor="middle" fill="#0a0a0a">d’Assís - Ferreries</text>
+            </svg>
+        `);
+
         const LANG_META = [
             { code: 'ca', name: 'Català' },
             { code: 'eu', name: 'Euskara' },
@@ -1845,23 +1864,36 @@
         /* =========================================================================
            7. EXPORTACIÓ A PDF EN FORMAT A4 (FITXA + SOLUCIONS)
            ========================================================================= */
+        const FALLBACK_LOGO_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260"><rect width="220" height="260" fill="#ffffff"/><g fill="#0f172a"><path d="M126 14 L132 28 L124 30 Z"/><path d="M168 18 L164 33 L157 29 Z"/><path d="M198 42 L184 50 L181 43 Z"/><path d="M98 192 V86 C98 46 126 28 156 34 C178 38 188 54 182 68 C176 80 158 84 146 76 C138 70 138 58 148 54 C154 52 160 56 158 62 C164 62 168 54 162 48 C154 42 134 46 124 64 C118 75 118 90 118 104 H146 V114 H118 V192 H134 V200 H84 V192 Z"/><path d="M98 92 C86 78 66 74 48 82 C26 92 22 118 40 134 C56 148 86 152 94 168 C100 180 90 194 70 194 C52 194 38 184 32 170 L24 174 V200 H34 L38 192 C48 198 60 202 74 202 C100 202 114 184 108 164 C102 144 74 138 56 124 C42 114 44 96 62 90 C76 86 90 92 98 102 Z"/></g><path d="M174 138 C152 134 130 152 128 176 C126 196 140 206 156 200 C166 196 174 186 178 174 C178 188 184 198 196 198 C204 198 210 192 212 186 L206 182 C204 186 200 188 196 188 C190 188 188 180 190 166 L195 138 H182 L180 148 C178 142 176 139 174 138 Z M176 164 C172 180 162 190 152 190 C142 190 138 182 140 170 C142 154 156 144 168 146 C176 148 178 154 176 164 Z" fill="#259DA4"/><text x="110" y="228" font-family="Nunito,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#0f172a">CC Sant Francesc</text><text x="110" y="251" font-family="Nunito,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#0f172a">d’Assís - Ferreries</text></svg>`);
+
+        function handleLogoFallback(img) {
+            if (!img.dataset.triedAlt) {
+                img.dataset.triedAlt = '1';
+                img.src = './logo%20amb%20lletres.png';
+                return;
+            }
+            img.onerror = null;
+            img.src = FALLBACK_LOGO_SVG;
+        }
+
         function preloadDefaultLogo() {
             const img = document.getElementById('header-logo');
             if (!img) return;
             const convert = () => {
                 try {
                     const canvas = document.createElement('canvas');
-                    canvas.width = img.naturalWidth || 120;
-                    canvas.height = img.naturalHeight || 120;
+                    canvas.width = img.naturalWidth || 220;
+                    canvas.height = img.naturalHeight || 260;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                     cachedLogoDataUrl = canvas.toDataURL('image/png');
+                    renderPreview();
                 } catch (e) {
                     cachedLogoDataUrl = null;
                 }
             };
+            img.addEventListener('load', convert);
             if (img.complete && img.naturalWidth > 0) convert();
-            else img.addEventListener('load', convert);
         }
 
         function drawSymbolInPDF(doc, mode, val, cx, cy, sizeMm, useColor) {
@@ -2264,6 +2296,10 @@
            8. INICIALITZACIÓ
            ========================================================================= */
         window.addEventListener('DOMContentLoaded', () => {
+            const logoImg = document.getElementById('header-logo');
+            if (logoImg && !logoImg.getAttribute('src')) {
+                logoImg.src = SFA_LOGO_SVG_URI;
+            }
             const flagEl = document.getElementById('lang-flag-icon');
             if (flagEl) flagEl.innerHTML = LANG_FLAGS_SVG[currentLang];
             renderLangMenu();
