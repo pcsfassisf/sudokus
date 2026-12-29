@@ -430,15 +430,19 @@
                 helpHtml: `
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
                         <h3 class="font-bold text-slate-900">1. Personalitza el Sudoku</h3>
-                        <p>Escull la mida de la graella (<strong>2×2</strong>, <strong>3×3</strong>, <strong>4×4</strong> o <strong>9×9</strong>) i el tipus de contingut: <strong>números, formes, icones o imatges pròpies</strong>.</p>
+                        <p>Escull la mida de la graella (<strong>2×2</strong>, <strong>3×3</strong>, <strong>4×4 amb regions</strong> o <strong>9×9 amb regions</strong>), el tipus de contingut (<strong>números, formes, icones o imatges pròpies</strong>), la dificultat i si vols 1 o 2 sudokus per full A4.</p>
                     </div>
                     <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 space-y-1.5 text-indigo-950">
                         <h3 class="font-bold text-indigo-900">2. Puja els teus propis símbols</h3>
-                        <p>Selecciona la pestanya <strong>Propis</strong> i fes clic a <strong>Puja</strong> per seleccionar diverses imatges de cop, o prem cada ranura numerada per pujar-les una a una. També s'inclouran al PDF!</p>
+                        <p>Selecciona la pestanya <strong>Propis</strong> i fes clic a <strong>Puja</strong> per seleccionar diverses imatges de cop, o prem cada ranura numerada per pujar-les una a una. Les ranures buides mostraran el número. També s'inclouran automàticament al PDF!</p>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-1.5 text-amber-950">
+                        <h3 class="font-bold text-amber-900">3. Juga en línia o edita manualment</h3>
+                        <p>Prem la pestanya <strong>Jugar en línia</strong> per resoldre el sudoku directament a la pantalla amb pistes i comprovació d'errors, o activa <strong>Edita caselles manualment</strong> per personalitzar les pistes del full.</p>
                     </div>
                     <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
-                        <h3 class="font-bold text-emerald-900">3. Descàrrega en PDF A4</h3>
-                        <p>Fes servir <strong>Descarrega PDF (Fitxa + Solucions)</strong> per obtenir un arxiu A4 llest per imprimir.</p>
+                        <h3 class="font-bold text-emerald-900">4. Descàrrega en PDF A4</h3>
+                        <p>Fes servir <strong>Descarrega PDF (Fitxa + Solucions)</strong> per obtenir un arxiu A4 llest per imprimir amb la fitxa de l'alumnat a la primera pàgina i el full de solucions a la segona.</p>
                     </div>
                 `
             },
@@ -509,7 +513,24 @@
                 toastCustomAdded: "Ikur pertsonalizatuak kargatu dira!",
                 helpTitle: "Laguntza eta funtzionamendua",
                 helpClose: "Ulertuta",
-                helpHtml: `<p>Aukeratu <strong>Norberarenak</strong> zure irudiak igotzeko eta A4 PDFan inprimatzeko.</p>`
+                helpHtml: `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+                        <h3 class="font-bold text-slate-900">1. Pertsonalizatu Sudokua</h3>
+                        <p>Aukeratu saretaren tamaina (<strong>2×2</strong>, <strong>3×3</strong>, <strong>4×4</strong> edo <strong>9×9</strong>), edukia (<strong>zenbakiak, formak, ikonoak edo norberaren irudiak</strong>), zailtasuna eta orrialdeko 1 edo 2 sudoku.</p>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 space-y-1.5 text-indigo-950">
+                        <h3 class="font-bold text-indigo-900">2. Igo zure ikurrak</h3>
+                        <p>Aukeratu <strong>Norberarenak</strong> eta sakatu <strong>Igo</strong> hainbat irudi aldi berean igotzeko, edo klikatu zenbakidun laukitxo bakoitzean banan-banan igotzeko. Hutsik daudenek zenbakia erakutsiko dute.</p>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-1.5 text-amber-950">
+                        <h3 class="font-bold text-amber-900">3. Jolastu online edo editatu eskuz</h3>
+                        <p>Sakatu <strong>Jolastu online</strong> fitxa pantailan bertan ebazteko pistekin, edo aktibatu <strong>Editatu laukitxoak eskuz</strong> pistak pertsonalizatzeko.</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
+                        <h3 class="font-bold text-emerald-900">4. Deskargatu A4 PDFan</h3>
+                        <p>Sakatu <strong>Deskargatu PDF (Fitxa + Soluzioak)</strong> inprimatzeko prest dagoen A4 fitxategia lortzeko.</p>
+                    </div>
+                `
             },
             gl: {
                 appMainTitle: "Xerador de Sudokus Educativos",
@@ -578,7 +599,24 @@
                 toastCustomAdded: "Símbolos personalizados cargados!",
                 helpTitle: "Axuda e funcionamento",
                 helpClose: "Entendido",
-                helpHtml: `<p>Escolle <strong>Propios</strong> para subir as túas imaxes e incluílas no PDF A4.</p>`
+                helpHtml: `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+                        <h3 class="font-bold text-slate-900">1. Personaliza o Sudoku</h3>
+                        <p>Escolle o tamaño da grella (<strong>2×2</strong>, <strong>3×3</strong>, <strong>4×4</strong> ou <strong>9×9</strong>), o tipo de contido (<strong>números, formas, iconas ou imaxes propias</strong>), a dificultade e 1 ou 2 sudokus por folla A4.</p>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 space-y-1.5 text-indigo-950">
+                        <h3 class="font-bold text-indigo-900">2. Sube os teus propios símbolos</h3>
+                        <p>Selecciona <strong>Propios</strong> e fai clic en <strong>Subir</strong> para escoller varias imaxes á vez, ou preme cada recadro numerado para subilas unha a unha. As celas baleiras amosarán o número.</p>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-1.5 text-amber-950">
+                        <h3 class="font-bold text-amber-900">3. Xogar en liña ou edición manual</h3>
+                        <p>Preme <strong>Xogar en liña</strong> para resolver o sudoku directamente na pantalla con pistas, ou activa <strong>Editar celas manualmente</strong> para personalizar as pistas.</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
+                        <h3 class="font-bold text-emerald-900">4. Descarga en PDF A4</h3>
+                        <p>Preme <strong>Descargar PDF (Ficha + Solucións)</strong> para obter un arquivo A4 listo para imprimir coa ficha e as solucións.</p>
+                    </div>
+                `
             },
             es: {
                 appMainTitle: "Generador de Sudokus Educativos",
@@ -647,7 +685,24 @@
                 toastCustomAdded: "¡Símbolos personalizados cargados!",
                 helpTitle: "Ayuda y funcionamiento",
                 helpClose: "Entendido",
-                helpHtml: `<p>Selecciona <strong>Propios</strong> para subir tus propias imágenes y exportarlas en PDF A4.</p>`
+                helpHtml: `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+                        <h3 class="font-bold text-slate-900">1. Personaliza el Sudoku</h3>
+                        <p>Elige el tamaño de cuadrícula (<strong>2×2</strong>, <strong>3×3</strong>, <strong>4×4 con regiones</strong> o <strong>9×9 con regiones</strong>), el contenido (<strong>números, formas, iconos o imágenes propias</strong>), la dificultad y 1 o 2 sudokus por hoja A4.</p>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 space-y-1.5 text-indigo-950">
+                        <h3 class="font-bold text-indigo-900">2. Sube tus propios símbolos</h3>
+                        <p>Selecciona la pestaña <strong>Propios</strong> y pulsa <strong>Subir</strong> para elegir varias imágenes a la vez, o haz clic en cada ranura numerada para subirlas una a una. Las ranuras vacías mostrarán el número. ¡También se incluyen en el PDF!</p>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-1.5 text-amber-950">
+                        <h3 class="font-bold text-amber-900">3. Jugar en línea o edición manual</h3>
+                        <p>Pulsa <strong>Jugar en línea</strong> para resolver el sudoku directamente en pantalla con pistas y detección de errores, o activa <strong>Editar casillas manualmente</strong> para personalizar las pistas.</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
+                        <h3 class="font-bold text-emerald-900">4. Descarga en PDF A4</h3>
+                        <p>Pulsa <strong>Descargar PDF (Ficha + Soluciones)</strong> para obtener un archivo A4 listo para imprimir con la ficha en la primera página y las soluciones en la segunda.</p>
+                    </div>
+                `
             },
             en: {
                 appMainTitle: "Educational Sudoku Generator",
@@ -716,7 +771,24 @@
                 toastCustomAdded: "Custom symbols uploaded!",
                 helpTitle: "Help & Instructions",
                 helpClose: "Got it",
-                helpHtml: `<p>Choose <strong>Custom</strong> to upload your own images and include them in the A4 PDF.</p>`
+                helpHtml: `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+                        <h3 class="font-bold text-slate-900">1. Customize Your Sudoku</h3>
+                        <p>Choose the grid size (<strong>2×2</strong>, <strong>3×3</strong>, <strong>4×4 with regions</strong>, or <strong>9×9 with regions</strong>), cell content (<strong>numbers, shapes, icons, or custom images</strong>), difficulty level, and 1 or 2 puzzles per A4 page.</p>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 space-y-1.5 text-indigo-950">
+                        <h3 class="font-bold text-indigo-900">2. Upload Your Own Symbols</h3>
+                        <p>Select the <strong>Custom</strong> tab and click <strong>Upload</strong> to pick multiple images at once, or click each numbered slot to upload them individually. Empty slots display the number. Custom images are also included in the PDF!</p>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-1.5 text-amber-950">
+                        <h3 class="font-bold text-amber-900">3. Play Online & Manual Editing</h3>
+                        <p>Switch to <strong>Play Online</strong> to solve the puzzle directly on screen with hints and error checking, or enable <strong>Edit cells manually</strong> to customize clues.</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
+                        <h3 class="font-bold text-emerald-900">4. Download A4 PDF</h3>
+                        <p>Click <strong>Download PDF (Worksheet + Solutions)</strong> to export a print-ready A4 PDF with the student worksheet on page 1 and the answer key on page 2.</p>
+                    </div>
+                `
             }
         };
 
