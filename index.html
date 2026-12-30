@@ -23,6 +23,9 @@
             aspect-ratio: 210 / 297;
             box-shadow: 0 10px 28px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -4px rgba(15, 23, 42, 0.08);
         }
+        .a4-sheet-landscape {
+            aspect-ratio: 297 / 210;
+        }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -170,10 +173,10 @@
                         </div>
                     </div>
                     <div id="custom-symbols-grid" class="grid grid-cols-4 gap-1.5">
-                        <!-- Ranures generades dinàmicament per JS -->
+                        <!-- Caselles generades dinàmicament per JS -->
                     </div>
                     <p id="lbl-custom-fallback-note" class="text-[10px] text-indigo-800/80 leading-tight">
-                        Pots fer clic a cada quadre per triar una imatge. Les ranures buides mostraran el número.
+                        Pots fer clic a cada quadre per triar una imatge. Les caselles buides mostraran el número.
                     </p>
                 </div>
             </div>
@@ -198,6 +201,31 @@
                 </div>
             </div>
 
+            <!-- 3A. Orientació del full A4 -->
+            <div class="space-y-1.5">
+                <label id="lbl-orientation" class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <span>📄</span> <span>Orientació del full</span>
+                </label>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" onclick="setPageOrientation('portrait')" id="orient-btn-portrait" class="py-1.5 px-2 rounded-xl border border-indigo-500 bg-indigo-50 text-indigo-700 font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs">
+                        <span>▯</span> <span id="orient-lbl-portrait">Vertical</span>
+                    </button>
+                    <button type="button" onclick="setPageOrientation('landscape')" id="orient-btn-landscape" class="py-1.5 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-xs transition flex items-center justify-center gap-1.5">
+                        <span>▭</span> <span id="orient-lbl-landscape">Horitzontal</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3B. Noms personalitzats de cada sudoku -->
+            <div id="puzzle-names-container" class="space-y-1.5">
+                <label id="lbl-puzzle-names" class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <span>🏷️</span> <span>Títol dels sudokus</span>
+                </label>
+                <div id="puzzle-names-inputs" class="flex flex-col gap-1.5">
+                    <!-- Inputs generats dinàmicament per JS -->
+                </div>
+            </div>
+
             <!-- 4. Opcions extra de la fitxa -->
             <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-2">
                 <label class="flex items-center justify-between cursor-pointer">
@@ -215,6 +243,10 @@
                 <label class="flex items-center justify-between cursor-pointer">
                     <span id="lbl-opt-school-header" class="text-xs sm:text-sm font-medium text-slate-700">Inclou capçalera del centre al PDF</span>
                     <input id="opt-school-header" type="checkbox" checked onchange="renderPreview()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                </label>
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span id="lbl-opt-cutouts" class="text-xs sm:text-sm font-medium text-slate-700">Inclou fitxes retallables al PDF</span>
+                    <input id="opt-cutouts" type="checkbox" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer">
                 </label>
                 <label class="flex items-center justify-between cursor-pointer pt-1 border-t border-slate-200/80">
                     <span id="lbl-opt-edit-mode" class="text-xs sm:text-sm font-bold text-indigo-700 flex items-center gap-1.5"><span>✏️</span> <span id="txt-opt-edit-mode">Edita caselles manualment</span></span>
@@ -381,7 +413,7 @@
                 customUploadHint: (n) => `Puja fins a ${n} imatges:`,
                 btnUploadMulti: "Puja",
                 btnClearCustom: "Esborra",
-                customFallbackNote: "Pots fer clic a cada quadre per triar una imatge. Les ranures buides mostraran el número.",
+                customFallbackNote: "Pots fer clic a cada quadre per triar una imatge. Les caselles buides mostraran el número.",
                 lblDifficulty: "Dificultat",
                 diffEasy: "Fàcil (moltes pistes)",
                 diffMedium: "Mitjana",
@@ -389,10 +421,17 @@
                 lblCountPerPage: "Sudokus / full",
                 count1: "1 Sudoku",
                 count2: "2 Sudokus",
+                lblOrientation: "Orientació del full",
+                orientPortrait: "Vertical",
+                orientLandscape: "Horitzontal",
+                lblPuzzleNames: "Títol dels sudokus",
                 lblOptName: "Espai per a Nom i Data",
                 lblOptColor: "Formes i icones en color",
                 lblOptLegend: "Mostra guia de símbols a la fitxa",
                 lblOptSchoolHeader: "Inclou capçalera del centre al PDF",
+                lblOptCutouts: "Inclou fitxes retallables al PDF",
+                lblCutoutsTag: "RETALLABLES",
+                lblCutoutsHint: "Retalla les peces i col·loca-les a les caselles buides del sudoku (mateixa mida exacta).",
                 lblOptEditMode: "Edita caselles manualment",
                 lblEditHint: "Fes clic a una casella per canviar-la o tria un símbol:",
                 btnClearPuzzles: "Buida",
@@ -430,19 +469,19 @@
                 helpHtml: `
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
                         <h3 class="font-bold text-slate-900">1. Personalitza el Sudoku</h3>
-                        <p>Escull la mida de la graella (<strong>2×2</strong>, <strong>3×3</strong>, <strong>4×4 amb regions</strong> o <strong>9×9 amb regions</strong>), el tipus de contingut (<strong>números, formes, icones o imatges pròpies</strong>), la dificultat i si vols 1 o 2 sudokus per full A4.</p>
+                        <p>Escull la mida de la graella (<strong>2×2</strong>, <strong>3×3</strong>, <strong>4×4 amb regions</strong> o <strong>9×9 amb regions</strong>), el tipus de contingut (<strong>números, formes, icones o imatges pròpies</strong>), la dificultat, 1 o 2 sudokus per full A4 i l'<strong>orientació del full (Vertical o Horitzontal)</strong>. En horitzontal, els 2 sudokus es col·loquen un al costat de l'altre. També pots escriure el <strong>títol individual</strong> de cada sudoku.</p>
                     </div>
                     <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 space-y-1.5 text-indigo-950">
                         <h3 class="font-bold text-indigo-900">2. Puja els teus propis símbols</h3>
-                        <p>Selecciona la pestanya <strong>Propis</strong> i fes clic a <strong>Puja</strong> per seleccionar diverses imatges de cop, o prem cada ranura numerada per pujar-les una a una. Les ranures buides mostraran el número. També s'inclouran automàticament al PDF!</p>
+                        <p>Selecciona la pestanya <strong>Propis</strong> i fes clic a <strong>Puja</strong> per seleccionar diverses imatges de cop, o prem cada casella numerada per pujar-les una a una. Les caselles buides mostraran el número. També s'inclouran automàticament al PDF!</p>
                     </div>
                     <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-1.5 text-amber-950">
                         <h3 class="font-bold text-amber-900">3. Juga en línia o edita manualment</h3>
                         <p>Prem la pestanya <strong>Jugar en línia</strong> per resoldre el sudoku directament a la pantalla amb pistes i comprovació d'errors, o activa <strong>Edita caselles manualment</strong> per personalitzar les pistes del full.</p>
                     </div>
                     <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
-                        <h3 class="font-bold text-emerald-900">4. Descàrrega en PDF A4</h3>
-                        <p>Fes servir <strong>Descarrega PDF (Fitxa + Solucions)</strong> per obtenir un arxiu A4 llest per imprimir amb la fitxa de l'alumnat a la primera pàgina i el full de solucions a la segona.</p>
+                        <h3 class="font-bold text-emerald-900">4. Descàrrega en PDF A4 i retallables</h3>
+                        <p>Fes servir <strong>Descarrega PDF (Fitxa + Solucions)</strong> per obtenir un arxiu A4 llest per imprimir amb l'orientació triada, la fitxa, el full de solucions i, si marques <strong>Inclou fitxes retallables al PDF</strong>, una pàgina extra amb les peces exactes que falten a la mateixa mida que les caselles. Les formes i icones s'exporten idèntiques a la pantalla.</p>
                     </div>
                 `
             },
@@ -475,10 +514,17 @@
                 lblCountPerPage: "Sudokuak / orri",
                 count1: "Sudoku 1",
                 count2: "2 Sudoku",
+                lblOrientation: "Orriaren orientazioa",
+                orientPortrait: "Bertikala",
+                orientLandscape: "Horizontala",
+                lblPuzzleNames: "Sudoku bakoitzaren izena",
                 lblOptName: "Izena eta Data jartzeko lekua",
                 lblOptColor: "Formak eta ikonoak koloretan",
                 lblOptLegend: "Erakutsi ikurren gida fitxan",
                 lblOptSchoolHeader: "Sartu ikastetxearen goiburua PDFan",
+                lblOptCutouts: "Sartu ebakitzeko fitxak PDFan",
+                lblCutoutsTag: "EBAKITZEKOAK",
+                lblCutoutsHint: "Ebaki piezak eta jarri sudokuaren laukitxo hutsetan (tamaina berdina).",
                 lblOptEditMode: "Editatu laukitxoak eskuz",
                 lblEditHint: "Egin klik laukitxo batean aldatzeko edo aukeratu ikurra:",
                 btnClearPuzzles: "Hustu",
@@ -516,7 +562,7 @@
                 helpHtml: `
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
                         <h3 class="font-bold text-slate-900">1. Pertsonalizatu Sudokua</h3>
-                        <p>Aukeratu saretaren tamaina (<strong>2×2</strong>, <strong>3×3</strong>, <strong>4×4</strong> edo <strong>9×9</strong>), edukia (<strong>zenbakiak, formak, ikonoak edo norberaren irudiak</strong>), zailtasuna eta orrialdeko 1 edo 2 sudoku.</p>
+                        <p>Aukeratu saretaren tamaina (<strong>2×2</strong>, <strong>3×3</strong>, <strong>4×4</strong> edo <strong>9×9</strong>), edukia (<strong>zenbakiak, formak, ikonoak edo norberaren irudiak</strong>), zailtasuna, orrialdeko 1 edo 2 sudoku eta <strong>orriaren orientazioa (Bertikala edo Horizontala)</strong>. Horizontalean, 2 sudokuak elkarren ondoan jartzen dira. Sudoku bakoitzari <strong>izenburu propioa</strong> ere jar diezaiokezu.</p>
                     </div>
                     <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 space-y-1.5 text-indigo-950">
                         <h3 class="font-bold text-indigo-900">2. Igo zure ikurrak</h3>
@@ -527,8 +573,8 @@
                         <p>Sakatu <strong>Jolastu online</strong> fitxa pantailan bertan ebazteko pistekin, edo aktibatu <strong>Editatu laukitxoak eskuz</strong> pistak pertsonalizatzeko.</p>
                     </div>
                     <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
-                        <h3 class="font-bold text-emerald-900">4. Deskargatu A4 PDFan</h3>
-                        <p>Sakatu <strong>Deskargatu PDF (Fitxa + Soluzioak)</strong> inprimatzeko prest dagoen A4 fitxategia lortzeko.</p>
+                        <h3 class="font-bold text-emerald-900">4. Deskargatu A4 PDFan eta ebakitzekoak</h3>
+                        <p>Sakatu <strong>Deskargatu PDF (Fitxa + Soluzioak)</strong> aukeratutako orientazioarekin inprimatzeko prest dagoen A4 fitxategia lortzeko. <strong>Sartu ebakitzeko fitxak PDFan</strong> aktibatzen baduzu, falta diren piezak gehituko dira tamaina berean. Formak eta ikonoak pantailako berberak aterako dira.</p>
                     </div>
                 `
             },
@@ -561,10 +607,17 @@
                 lblCountPerPage: "Sudokus / folla",
                 count1: "1 Sudoku",
                 count2: "2 Sudokus",
+                lblOrientation: "Orientación da folla",
+                orientPortrait: "Vertical",
+                orientLandscape: "Horizontal",
+                lblPuzzleNames: "Nome de cada Sudoku",
                 lblOptName: "Espazo para Nome e Data",
                 lblOptColor: "Formas e iconas en cor",
                 lblOptLegend: "Amosar guía de símbolos na ficha",
                 lblOptSchoolHeader: "Incluír cabeceira do centro no PDF",
+                lblOptCutouts: "Incluír fichas recortables no PDF",
+                lblCutoutsTag: "RECORTABLES",
+                lblCutoutsHint: "Recorta as pezas e colócaas nas celas baleiras do sudoku (mesmo tamaño).",
                 lblOptEditMode: "Editar celas manualmente",
                 lblEditHint: "Fai clic nunha cela para cambiala ou escolle un símbolo:",
                 btnClearPuzzles: "Baleirar",
@@ -602,7 +655,7 @@
                 helpHtml: `
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
                         <h3 class="font-bold text-slate-900">1. Personaliza o Sudoku</h3>
-                        <p>Escolle o tamaño da grella (<strong>2×2</strong>, <strong>3×3</strong>, <strong>4×4</strong> ou <strong>9×9</strong>), o tipo de contido (<strong>números, formas, iconas ou imaxes propias</strong>), a dificultade e 1 ou 2 sudokus por folla A4.</p>
+                        <p>Escolle o tamaño da grella (<strong>2×2</strong>, <strong>3×3</strong>, <strong>4×4</strong> ou <strong>9×9</strong>), o tipo de contido (<strong>números, formas, iconas ou imaxes propias</strong>), a dificultade, 1 ou 2 sudokus por folla A4 e a <strong>orientación da folla (Vertical ou Horizontal)</strong>. En horizontal, os 2 sudokus colócanse un á beira do outro. Tamén podes personalizar o <strong>nome de cada sudoku</strong>.</p>
                     </div>
                     <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 space-y-1.5 text-indigo-950">
                         <h3 class="font-bold text-indigo-900">2. Sube os teus propios símbolos</h3>
@@ -613,8 +666,8 @@
                         <p>Preme <strong>Xogar en liña</strong> para resolver o sudoku directamente na pantalla con pistas, ou activa <strong>Editar celas manualmente</strong> para personalizar as pistas.</p>
                     </div>
                     <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
-                        <h3 class="font-bold text-emerald-900">4. Descarga en PDF A4</h3>
-                        <p>Preme <strong>Descargar PDF (Ficha + Solucións)</strong> para obter un arquivo A4 listo para imprimir coa ficha e as solucións.</p>
+                        <h3 class="font-bold text-emerald-900">4. Descarga en PDF A4 e recortables</h3>
+                        <p>Preme <strong>Descargar PDF (Ficha + Solucións)</strong> para obter un arquivo A4 listo para imprimir coa orientación escollida. Se marcas <strong>Incluír fichas recortables no PDF</strong>, engadirase unha páxina coas pezas que faltan do mesmo tamaño exacto. As formas e iconas expórtanse idénticas á pantalla.</p>
                     </div>
                 `
             },
@@ -647,10 +700,17 @@
                 lblCountPerPage: "Sudokus / hoja",
                 count1: "1 Sudoku",
                 count2: "2 Sudokus",
+                lblOrientation: "Orientación de la hoja",
+                orientPortrait: "Vertical",
+                orientLandscape: "Horizontal",
+                lblPuzzleNames: "Nombre de cada Sudoku",
                 lblOptName: "Espacio para Nombre y Fecha",
                 lblOptColor: "Formas e iconos en color",
                 lblOptLegend: "Mostrar guía de símbolos en la ficha",
                 lblOptSchoolHeader: "Incluir cabecera del centro en PDF",
+                lblOptCutouts: "Incluir fichas recortables en el PDF",
+                lblCutoutsTag: "RECORTABLES",
+                lblCutoutsHint: "Recorta las piezas y colócalas en las casillas vacías del sudoku (mismo tamaño exacto).",
                 lblOptEditMode: "Editar casillas manualmente",
                 lblEditHint: "Haz clic en una casilla para cambiarla o elige un símbolo:",
                 btnClearPuzzles: "Vaciar",
@@ -688,19 +748,19 @@
                 helpHtml: `
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
                         <h3 class="font-bold text-slate-900">1. Personaliza el Sudoku</h3>
-                        <p>Elige el tamaño de cuadrícula (<strong>2×2</strong>, <strong>3×3</strong>, <strong>4×4 con regiones</strong> o <strong>9×9 con regiones</strong>), el contenido (<strong>números, formas, iconos o imágenes propias</strong>), la dificultad y 1 o 2 sudokus por hoja A4.</p>
+                        <p>Elige el tamaño de cuadrícula (<strong>2×2</strong>, <strong>3×3</strong>, <strong>4×4 con regiones</strong> o <strong>9×9 con regiones</strong>), el contenido (<strong>números, formas, iconos o imágenes propias</strong>), la dificultad, 1 o 2 sudokus por hoja A4 y la <strong>orientación de la hoja (Vertical u Horizontal)</strong>. En horizontal, los 2 sudokus se colocan uno al lado del otro. También puedes escribir un <strong>nombre individual</strong> para cada sudoku.</p>
                     </div>
                     <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 space-y-1.5 text-indigo-950">
                         <h3 class="font-bold text-indigo-900">2. Sube tus propios símbolos</h3>
-                        <p>Selecciona la pestaña <strong>Propios</strong> y pulsa <strong>Subir</strong> para elegir varias imágenes a la vez, o haz clic en cada ranura numerada para subirlas una a una. Las ranuras vacías mostrarán el número. ¡También se incluyen en el PDF!</p>
+                        <p>Selecciona la pestaña <strong>Propios</strong> y pulsa <strong>Subir</strong> para elegir varias imágenes a la vez, o haz clic en cada casilla numerada para subirlas una a una. Las casillas vacías mostrarán el número. ¡También se incluyen en el PDF!</p>
                     </div>
                     <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-1.5 text-amber-950">
                         <h3 class="font-bold text-amber-900">3. Jugar en línea o edición manual</h3>
                         <p>Pulsa <strong>Jugar en línea</strong> para resolver el sudoku directamente en pantalla con pistas y detección de errores, o activa <strong>Editar casillas manualmente</strong> para personalizar las pistas.</p>
                     </div>
                     <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
-                        <h3 class="font-bold text-emerald-900">4. Descarga en PDF A4</h3>
-                        <p>Pulsa <strong>Descargar PDF (Ficha + Soluciones)</strong> para obtener un archivo A4 listo para imprimir con la ficha en la primera página y las soluciones en la segunda.</p>
+                        <h3 class="font-bold text-emerald-900">4. Descarga en PDF A4 y recortables</h3>
+                        <p>Pulsa <strong>Descargar PDF (Ficha + Soluciones)</strong> para obtener un archivo A4 listo para imprimir con la orientación elegida. Si marcas <strong>Incluir fichas recortables en el PDF</strong>, se añadirá una página con las piezas que faltan del mismo tamaño que las casillas. Las formas e iconos se exportan idénticos a la pantalla.</p>
                     </div>
                 `
             },
@@ -733,10 +793,17 @@
                 lblCountPerPage: "Sudokus / page",
                 count1: "1 Sudoku",
                 count2: "2 Sudokus",
+                lblOrientation: "Page orientation",
+                orientPortrait: "Portrait",
+                orientLandscape: "Landscape",
+                lblPuzzleNames: "Name of each Sudoku",
                 lblOptName: "Name and Date space",
                 lblOptColor: "Colored shapes and icons",
                 lblOptLegend: "Show symbol guide on worksheet",
                 lblOptSchoolHeader: "Include school header in PDF",
+                lblOptCutouts: "Include cut-out pieces in PDF",
+                lblCutoutsTag: "CUT-OUTS",
+                lblCutoutsHint: "Cut out the pieces and place them in the empty Sudoku cells (exact same size).",
                 lblOptEditMode: "Edit cells manually",
                 lblEditHint: "Click a cell to change it or pick a symbol:",
                 btnClearPuzzles: "Clear",
@@ -774,7 +841,7 @@
                 helpHtml: `
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
                         <h3 class="font-bold text-slate-900">1. Customize Your Sudoku</h3>
-                        <p>Choose the grid size (<strong>2×2</strong>, <strong>3×3</strong>, <strong>4×4 with regions</strong>, or <strong>9×9 with regions</strong>), cell content (<strong>numbers, shapes, icons, or custom images</strong>), difficulty level, and 1 or 2 puzzles per A4 page.</p>
+                        <p>Choose the grid size (<strong>2×2</strong>, <strong>3×3</strong>, <strong>4×4 with regions</strong>, or <strong>9×9 with regions</strong>), cell content (<strong>numbers, shapes, icons, or custom images</strong>), difficulty level, 1 or 2 puzzles per A4 page, and <strong>page orientation (Portrait or Landscape)</strong>. In Landscape mode, 2 puzzles sit side by side. You can also set a <strong>custom name</strong> for each Sudoku.</p>
                     </div>
                     <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 space-y-1.5 text-indigo-950">
                         <h3 class="font-bold text-indigo-900">2. Upload Your Own Symbols</h3>
@@ -785,8 +852,8 @@
                         <p>Switch to <strong>Play Online</strong> to solve the puzzle directly on screen with hints and error checking, or enable <strong>Edit cells manually</strong> to customize clues.</p>
                     </div>
                     <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
-                        <h3 class="font-bold text-emerald-900">4. Download A4 PDF</h3>
-                        <p>Click <strong>Download PDF (Worksheet + Solutions)</strong> to export a print-ready A4 PDF with the student worksheet on page 1 and the answer key on page 2.</p>
+                        <h3 class="font-bold text-emerald-900">4. Download A4 PDF & Cut-Outs</h3>
+                        <p>Click <strong>Download PDF (Worksheet + Solutions)</strong> to export a print-ready A4 PDF in your chosen orientation. Enable <strong>Include cut-out pieces in PDF</strong> to add an extra page with the exact missing pieces matching the cell size. Shapes and icons export identically to the screen.</p>
                     </div>
                 `
             }
@@ -821,6 +888,51 @@
 
         // Emmagatzematge dels símbols personalitzats (fins a 9 imatges en DataURL)
         let customSymbols = Array(9).fill(null);
+
+        // Cache d'imatges PNG d'alta resolució generades a partir dels SVG exactes per al PDF
+        let pdfSvgImageCache = {};
+
+        function svgItemToPngDataUrl(mode, val, useColor, sizePx = 256) {
+            const key = `${mode}_${val}_${useColor ? 'c' : 'bw'}`;
+            if (pdfSvgImageCache[key]) return Promise.resolve(pdfSvgImageCache[key]);
+
+            const list = mode === 'shapes' ? SHAPES_DEF : ICONS_DEF;
+            const item = list[val - 1] || list[0];
+            const fill = useColor ? item.color : '#FFFFFF';
+            const stroke = '#0F172A';
+            const svgString = `<svg xmlns="http://www.w3.org/2000/svg" width="${sizePx}" height="${sizePx}" viewBox="0 0 100 100">${item.svg(fill, stroke, useColor)}</svg>`;
+
+            return new Promise((resolve) => {
+                const img = new Image();
+                const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = sizePx;
+                    canvas.height = sizePx;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, sizePx, sizePx);
+                    URL.revokeObjectURL(url);
+                    const dataUrl = canvas.toDataURL('image/png');
+                    pdfSvgImageCache[key] = dataUrl;
+                    resolve(dataUrl);
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    resolve(null);
+                };
+                img.src = url;
+            });
+        }
+
+        async function preloadPdfSymbols(mode, useColor) {
+            if (mode !== 'shapes' && mode !== 'icons') return;
+            const tasks = [];
+            for (let v = 1; v <= gridSize; v++) {
+                tasks.push(svgItemToPngDataUrl(mode, v, useColor, 256));
+            }
+            await Promise.all(tasks);
+        }
 
         function getSymbolSVG(mode, val, useColor, sizePx) {
             if (!val || val < 1) return '';
@@ -942,8 +1054,10 @@
         let currentLang = 'ca';
         let gridSize = 4;
         let symbolMode = 'numbers';
+        let pageOrientation = 'portrait';
         let previewTab = 'worksheet';
         let generatedPuzzles = [];
+        let puzzleNames = [];
         let editMode = false;
         let selectedCell = null;
         let selectedEditVal = 1;
@@ -1094,66 +1208,51 @@
         function generateNewSudoku(silent = false) {
             const difficulty = document.getElementById('difficulty-select').value;
             const count = parseInt(document.getElementById('puzzles-per-page').value, 10) || 1;
+            const t = I18N[currentLang];
             generatedPuzzles = [];
             for (let i = 0; i < count; i++) {
                 generatedPuzzles.push(createSudokuPair(gridSize, difficulty));
             }
+            // Conservem els noms personalitzats existents o posem el nom per defecte
+            puzzleNames = Array.from({ length: count }, (_, i) => (puzzleNames[i] && puzzleNames[i].trim() !== '') ? puzzleNames[i] : `${t.puzzleLabel} ${i + 1}`);
             if (selectedCell && selectedCell.pIdx >= count) {
                 selectedCell = { pIdx: 0, r: 0, c: 0 };
             }
+            renderPuzzleNameInputs();
             initPlayState();
             updateEditStatus();
             renderPreview();
             if (!silent) showToast(I18N[currentLang].toastGenerated);
         }
 
-        function initPlayState() {
-            playBoards = generatedPuzzles.map(item => item.puzzle.map(row => [...row]));
-            if (playActivePuzzleIdx >= generatedPuzzles.length) playActivePuzzleIdx = 0;
-            playSelectedCell = null;
-            const activePuzzle = generatedPuzzles[playActivePuzzleIdx]?.puzzle;
-            if (activePuzzle) {
-                for (let r = 0; r < gridSize; r++) {
-                    for (let c = 0; c < gridSize; c++) {
-                        if (activePuzzle[r][c] === 0) {
-                            playSelectedCell = { r, c };
-                            return;
-                        }
-                    }
-                }
-            }
+        function getPuzzleDisplayName(idx) {
+            const t = I18N[currentLang];
+            return (puzzleNames[idx] && puzzleNames[idx].trim() !== '') ? puzzleNames[idx].trim() : `${t.puzzleLabel} ${idx + 1}`;
         }
 
-        /* =========================================================================
-           4. EDICIÓ MANUAL
-           ========================================================================= */
-        function hasPuzzleConflicts(puzzle, size) {
-            const { boxR, boxC, hasRegions } = getBoxDimensions(size);
-            for (let r = 0; r < size; r++) {
-                for (let c = 0; c < size; c++) {
-                    const val = puzzle[r][c];
-                    if (val === 0) continue;
-                    puzzle[r][c] = 0;
-                    const valid = isValidPlacement(puzzle, r, c, val, size, boxR, boxC, hasRegions);
-                    puzzle[r][c] = val;
-                    if (!valid) return true;
-                }
-            }
-            return false;
+        function renderPuzzleNameInputs() {
+            const container = document.getElementById('puzzle-names-inputs');
+            const label = document.getElementById('lbl-puzzle-names');
+            if (!container) return;
+            const t = I18N[currentLang];
+            if (label) label.innerHTML = `<span>🏷️</span> <span>${t.lblPuzzleNames}</span>`;
+
+            container.innerHTML = generatedPuzzles.map((_, idx) => `
+                <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-bold text-slate-400 w-5 text-center shrink-0">${idx + 1}.</span>
+                    <input 
+                        type="text" 
+                        value="${escapeHtml(puzzleNames[idx] || '')}"
+                        placeholder="${t.puzzleLabel} ${idx + 1}"
+                        oninput="updatePuzzleName(${idx}, this.value)"
+                        class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+                    />
+                </div>
+            `).join('');
         }
 
-        function toggleEditMode() {
-            editMode = document.getElementById('opt-edit-mode').checked;
-            document.getElementById('edit-toolbar').classList.toggle('hidden', !editMode);
-            if (editMode) {
-                if (previewTab !== 'worksheet') setPreviewTab('worksheet');
-                if (!selectedCell) selectedCell = { pIdx: 0, r: 0, c: 0 };
-                renderEditPalette();
-                updateEditStatus();
-                showToast(I18N[currentLang].toastEditOn);
-            } else {
-                selectedCell = null;
-            }
+        function updatePuzzleName(idx, value) {
+            puzzleNames[idx] = value;
             renderPreview();
         }
 
@@ -1197,6 +1296,21 @@
             initPlayState();
             updateEditStatus();
             renderPreview();
+        }
+
+        function hasPuzzleConflicts(puzzle, size) {
+            const { boxR, boxC, hasRegions } = getBoxDimensions(size);
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    const val = puzzle[r][c];
+                    if (val === 0) continue;
+                    puzzle[r][c] = 0;
+                    const valid = isValidPlacement(puzzle, r, c, val, size, boxR, boxC, hasRegions);
+                    puzzle[r][c] = val;
+                    if (!valid) return true;
+                }
+            }
+            return false;
         }
 
         function updateEditStatus() {
@@ -1321,10 +1435,15 @@
             document.getElementById('lbl-count-per-page').textContent = t.lblCountPerPage;
             document.getElementById('count-opt-1').textContent = t.count1;
             document.getElementById('count-opt-2').textContent = t.count2;
+            document.getElementById('lbl-orientation').innerHTML = `<span>📄</span> <span>${t.lblOrientation}</span>`;
+            document.getElementById('orient-lbl-portrait').textContent = t.orientPortrait;
+            document.getElementById('orient-lbl-landscape').textContent = t.orientLandscape;
+            renderPuzzleNameInputs();
             document.getElementById('lbl-opt-name').textContent = t.lblOptName;
             document.getElementById('lbl-opt-color').textContent = t.lblOptColor;
             document.getElementById('lbl-opt-legend').textContent = t.lblOptLegend;
             document.getElementById('lbl-opt-school-header').textContent = t.lblOptSchoolHeader;
+            document.getElementById('lbl-opt-cutouts').textContent = t.lblOptCutouts;
             document.getElementById('txt-opt-edit-mode').textContent = t.lblOptEditMode;
             document.getElementById('lbl-edit-hint').textContent = t.lblEditHint;
             document.getElementById('btn-clear-puzzles').textContent = t.btnClearPuzzles;
@@ -1373,6 +1492,17 @@
             renderPreview();
         }
 
+        function setPageOrientation(orientation) {
+            pageOrientation = orientation;
+            const pBtn = document.getElementById('orient-btn-portrait');
+            const lBtn = document.getElementById('orient-btn-landscape');
+            const activeCls = 'py-1.5 px-2 rounded-xl border border-indigo-500 bg-indigo-50 text-indigo-700 font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs';
+            const inactiveCls = 'py-1.5 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-xs transition flex items-center justify-center gap-1.5';
+            if (pBtn) pBtn.className = orientation === 'portrait' ? activeCls : inactiveCls;
+            if (lBtn) lBtn.className = orientation === 'landscape' ? activeCls : inactiveCls;
+            renderPreview();
+        }
+
         function setPreviewTab(tab) {
             previewTab = tab;
             const wsBtn = document.getElementById('tab-worksheet');
@@ -1406,6 +1536,25 @@
         /* =========================================================================
            6. PREVISUALITZACIÓ A4 I MODE JUGAR EN LÍNIA
            ========================================================================= */
+        function initPlayState() {
+            playBoards = generatedPuzzles.map(item => item.puzzle.map(row => [...row]));
+            if (playActivePuzzleIdx >= generatedPuzzles.length) {
+                playActivePuzzleIdx = 0;
+            }
+            playSelectedCell = null;
+            const activePuzzle = generatedPuzzles[playActivePuzzleIdx]?.puzzle;
+            if (activePuzzle) {
+                for (let r = 0; r < gridSize; r++) {
+                    for (let c = 0; c < gridSize; c++) {
+                        if (activePuzzle[r][c] === 0) {
+                            playSelectedCell = { r, c };
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
         function selectPlayPuzzle(idx) {
             playActivePuzzleIdx = idx;
             playSelectedCell = null;
@@ -1495,7 +1644,7 @@
             let switcherHtml = '';
             if (generatedPuzzles.length > 1) {
                 switcherHtml = `<div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">` +
-                    generatedPuzzles.map((_, idx) => `<button type="button" onclick="selectPlayPuzzle(${idx})" class="px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 ${idx === playActivePuzzleIdx ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600'}">${t.playPuzzleLabel} ${idx + 1} ${isPlayBoardSolved(idx) ? '<span class="text-emerald-600">✓</span>' : ''}</button>`).join('') +
+                    generatedPuzzles.map((_, idx) => `<button type="button" onclick="selectPlayPuzzle(${idx})" class="px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 ${idx === playActivePuzzleIdx ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600'}">${escapeHtml(getPuzzleDisplayName(idx))} ${isPlayBoardSolved(idx) ? '<span class="text-emerald-600">✓</span>' : ''}</button>`).join('') +
                     `</div>`;
             }
 
@@ -1564,6 +1713,13 @@
             const showSchoolHeader = document.getElementById('opt-school-header').checked;
             const isSolutions = previewTab === 'solutions';
             const count = generatedPuzzles.length;
+            const isLandscape = pageOrientation === 'landscape';
+
+            const wrapper = document.getElementById('a4-preview-wrapper');
+            if (wrapper) {
+                wrapper.className = `w-full ${isLandscape ? 'max-w-[920px]' : 'max-w-[680px]'} flex justify-center pb-6`;
+            }
+            container.classList.toggle('a4-sheet-landscape', isLandscape);
 
             let headerHtml = '<div class="space-y-2 shrink-0">';
             if (showSchoolHeader) {
@@ -1599,13 +1755,13 @@
                 }
                 headerHtml += `<div class="flex flex-wrap items-center justify-center gap-1.5 pt-0.5"><span class="text-[10px] font-bold text-slate-500">${t.sheetSymbolsLabel}</span><div class="flex items-center gap-1">${symbolsRow}</div></div>`;
             }
-            headerHtml += `</div>`;
-
-            const boardMaxPx = count === 1 ? 430 : 235;
+            const boardMaxPx = isLandscape
+                ? (count === 1 ? 360 : 300)
+                : (count === 1 ? 430 : 235);
             const cellPx = Math.floor(boardMaxPx / gridSize);
             const symbolPx = Math.max(12, Math.round(cellPx * 0.72));
 
-            let boardsHtml = `<div class="flex-1 flex flex-col ${count === 1 ? 'justify-center' : 'justify-around'} items-center gap-3 py-2">`;
+            let boardsHtml = `<div class="flex-1 flex ${isLandscape ? 'flex-row justify-around' : `flex-col ${count === 1 ? 'justify-center' : 'justify-around'}`} items-center gap-3 py-2">`;
             generatedPuzzles.forEach((item, pIdx) => {
                 const matrix = isSolutions ? item.solution : item.puzzle;
                 let cellsHtml = '';
@@ -1626,11 +1782,11 @@
                         cellsHtml += `<div ${clickAttr} style="width:${cellPx}px;height:${cellPx}px" class="flex items-center justify-center ${borderClasses} ${bgClass} ${cursorClass} ${(isSolutions && !isGiven && symbolMode !== 'numbers') ? 'opacity-85' : ''}">${getSymbolSVG(symbolMode, val, useColor, symbolPx)}</div>`;
                     }
                 }
-                boardsHtml += `<div class="flex flex-col items-center gap-1">${count > 1 ? `<div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">${t.puzzleLabel} ${pIdx + 1}</div>` : ''}<div style="grid-template-columns:repeat(${gridSize}, ${cellPx}px)" class="grid bg-white shadow-2xs">${cellsHtml}</div></div>`;
+                boardsHtml += `<div class="flex flex-col items-center gap-1">${(count > 1 || (puzzleNames[pIdx] && puzzleNames[pIdx].trim() !== '' && puzzleNames[pIdx].trim() !== `${t.puzzleLabel} ${pIdx + 1}`)) ? `<div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">${escapeHtml(getPuzzleDisplayName(pIdx))}</div>` : ''}<div style="grid-template-columns:repeat(${gridSize}, ${cellPx}px)" class="grid bg-white shadow-2xs">${cellsHtml}</div></div>`;
             });
             boardsHtml += '</div>';
 
-            container.innerHTML = headerHtml + boardsHtml + `<div class="text-center text-[9px] text-slate-400 pt-1 border-t border-slate-100 shrink-0">CC Sant Francesc d'Assís - Ferreries • ${escapeHtml(sheetTitle)}</div>`;
+            container.innerHTML = headerHtml + boardsHtml;
         }
 
         function escapeHtml(str) {
@@ -1692,6 +1848,18 @@
                 doc.text(String(val), cx, cy, { align: 'center', baseline: 'middle' });
                 return;
             }
+
+            // Fem servir la imatge PNG d'alta resolució generada directament de l'SVG de la pantalla
+            const cacheKey = `${mode}_${val}_${useColor ? 'c' : 'bw'}`;
+            const cachedImg = pdfSvgImageCache[cacheKey];
+            if (cachedImg) {
+                try {
+                    const imgSize = sizeMm * 0.78;
+                    doc.addImage(cachedImg, 'PNG', cx - imgSize / 2, cy - imgSize / 2, imgSize, imgSize);
+                    return;
+                } catch (e) {}
+            }
+
             const list = mode === 'shapes' ? SHAPES_DEF : ICONS_DEF;
             const item = list[val - 1] || list[0];
             const hex = useColor ? item.color : '#FFFFFF';
@@ -1699,13 +1867,150 @@
             doc.setDrawColor(15, 23, 42);
             doc.setLineWidth(0.4);
             const r = sizeMm * 0.36;
+
             if (mode === 'shapes') {
-                if (val === 1) doc.circle(cx, cy, r, 'FD');
-                else if (val === 2) doc.rect(cx - r, cy - r, r * 2, r * 2, 'FD');
-                else if (val === 3) doc.triangle(cx, cy - r, cx + r, cy + r * 0.9, cx - r, cy + r * 0.9, 'FD');
-                else doc.circle(cx, cy, r, 'FD');
+                switch (val) {
+                    case 1: // Cercle
+                        doc.circle(cx, cy, r, 'FD');
+                        break;
+                    case 2: // Quadrat
+                        doc.rect(cx - r, cy - r, r * 2, r * 2, 'FD');
+                        break;
+                    case 3: // Triangle
+                        doc.triangle(cx, cy - r, cx + r, cy + r * 0.9, cx - r, cy + r * 0.9, 'FD');
+                        break;
+                    case 4: // Rombe
+                        doc.lines([[r, r], [-r, r], [-r, -r], [r, -r]], cx, cy - r, [1, 1], 'FD', true);
+                        break;
+                    case 5: { // Pentàgon
+                        const pts = [];
+                        for (let i = 0; i < 5; i++) {
+                            const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+                            pts.push([cx + r * Math.cos(ang), cy + r * Math.sin(ang)]);
+                        }
+                        const rel = [];
+                        for (let i = 1; i < pts.length; i++) rel.push([pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]]);
+                        doc.lines(rel, pts[0][0], pts[0][1], [1, 1], 'FD', true);
+                        break;
+                    }
+                    case 6: { // Hexàgon
+                        const pts = [];
+                        for (let i = 0; i < 6; i++) {
+                            const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 6;
+                            pts.push([cx + r * Math.cos(ang), cy + r * Math.sin(ang)]);
+                        }
+                        const rel = [];
+                        for (let i = 1; i < pts.length; i++) rel.push([pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]]);
+                        doc.lines(rel, pts[0][0], pts[0][1], [1, 1], 'FD', true);
+                        break;
+                    }
+                    case 7: { // Creu
+                        const w = r * 0.38;
+                        const rel = [
+                            [w * 2, 0], [0, r - w], [r - w, 0], [0, w * 2],
+                            [-(r - w), 0], [0, r - w], [-w * 2, 0], [0, -(r - w)],
+                            [-(r - w), 0], [0, -w * 2], [r - w, 0]
+                        ];
+                        doc.lines(rel, cx - w, cy - r, [1, 1], 'FD', true);
+                        break;
+                    }
+                    case 8: { // Trapezi
+                        const rel = [[r * 1.1, 0], [r * 0.45, r * 1.6], [-r * 2, 0]];
+                        doc.lines(rel, cx - r * 0.55, cy - r * 0.8, [1, 1], 'FD', true);
+                        break;
+                    }
+                    case 9: // Oval
+                        doc.ellipse(cx, cy, r * 1.15, r * 0.72, 'FD');
+                        break;
+                }
             } else {
-                doc.circle(cx, cy, r * 0.8, 'FD');
+                // Icones vectorials nítides al PDF
+                switch (val) {
+                    case 1: { // Estrella
+                        const pts = [];
+                        for (let i = 0; i < 10; i++) {
+                            const rad = i % 2 === 0 ? r * 1.08 : r * 0.46;
+                            const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+                            pts.push([cx + rad * Math.cos(ang), cy + rad * Math.sin(ang)]);
+                        }
+                        const rel = [];
+                        for (let i = 1; i < pts.length; i++) rel.push([pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]]);
+                        doc.lines(rel, pts[0][0], pts[0][1], [1, 1], 'FD', true);
+                        break;
+                    }
+                    case 2: { // Cor
+                        const style = useColor ? 'F' : 'FD';
+                        doc.circle(cx - r * 0.45, cy - r * 0.25, r * 0.52, style);
+                        doc.circle(cx + r * 0.45, cy - r * 0.25, r * 0.52, style);
+                        doc.triangle(cx - r * 0.94, cy - r * 0.08, cx + r * 0.94, cy - r * 0.08, cx, cy + r * 0.95, style);
+                        if (!useColor) {
+                            doc.setFillColor(255, 255, 255);
+                            doc.circle(cx - r * 0.42, cy - r * 0.22, r * 0.44, 'F');
+                            doc.circle(cx + r * 0.42, cy - r * 0.22, r * 0.44, 'F');
+                            doc.triangle(cx - r * 0.82, cy - r * 0.08, cx + r * 0.82, cy - r * 0.08, cx, cy + r * 0.82, 'F');
+                        }
+                        break;
+                    }
+                    case 3: { // Sol
+                        doc.circle(cx, cy, r * 0.58, 'FD');
+                        for (let i = 0; i < 8; i++) {
+                            const ang = (i * Math.PI) / 4;
+                            doc.line(
+                                cx + r * 0.75 * Math.cos(ang),
+                                cy + r * 0.75 * Math.sin(ang),
+                                cx + r * 1.08 * Math.cos(ang),
+                                cy + r * 1.08 * Math.sin(ang)
+                            );
+                        }
+                        break;
+                    }
+                    case 4: { // Lluna
+                        doc.circle(cx, cy, r * 0.95, 'FD');
+                        doc.setFillColor(255, 255, 255);
+                        doc.circle(cx + r * 0.42, cy - r * 0.22, r * 0.75, 'F');
+                        break;
+                    }
+                    case 5: { // Flor
+                        for (let i = 0; i < 5; i++) {
+                            const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+                            doc.circle(cx + r * 0.56 * Math.cos(ang), cy + r * 0.56 * Math.sin(ang), r * 0.42, 'FD');
+                        }
+                        if (useColor) doc.setFillColor(253, 224, 71);
+                        else doc.setFillColor(255, 255, 255);
+                        doc.circle(cx, cy, r * 0.34, 'FD');
+                        break;
+                    }
+                    case 6: { // Fulla
+                        doc.ellipse(cx, cy, r * 0.95, r * 0.55, 'FD');
+                        doc.line(cx - r * 0.85, cy, cx + r * 0.85, cy);
+                        break;
+                    }
+                    case 7: { // Núvol
+                        const style = useColor ? 'F' : 'FD';
+                        doc.circle(cx - r * 0.45, cy + r * 0.12, r * 0.46, style);
+                        doc.circle(cx + r * 0.45, cy + r * 0.12, r * 0.46, style);
+                        doc.circle(cx, cy - r * 0.18, r * 0.56, style);
+                        doc.rect(cx - r * 0.45, cy + r * 0.08, r * 0.9, r * 0.5, style);
+                        if (!useColor) {
+                            doc.setFillColor(255, 255, 255);
+                            doc.circle(cx - r * 0.42, cy + r * 0.12, r * 0.38, 'F');
+                            doc.circle(cx + r * 0.42, cy + r * 0.12, r * 0.38, 'F');
+                            doc.circle(cx, cy - r * 0.16, r * 0.48, 'F');
+                            doc.rect(cx - r * 0.43, cy + r * 0.04, r * 0.86, r * 0.48, 'F');
+                        }
+                        break;
+                    }
+                    case 8: { // Poma
+                        doc.circle(cx, cy + r * 0.1, r * 0.82, 'FD');
+                        doc.line(cx, cy - r * 0.65, cx + r * 0.25, cy - r * 1.05);
+                        break;
+                    }
+                    case 9: { // Peix
+                        doc.ellipse(cx - r * 0.18, cy, r * 0.72, r * 0.46, 'FD');
+                        doc.triangle(cx + r * 0.48, cy, cx + r * 1.02, cy - r * 0.45, cx + r * 1.02, cy + r * 0.45, 'FD');
+                        break;
+                    }
+                }
             }
         }
 
@@ -1717,7 +2022,10 @@
             const showGuide = document.getElementById('opt-symbol-guide').checked;
             const showSchoolHeader = document.getElementById('opt-school-header').checked;
             const count = generatedPuzzles.length;
-            const pageW = 210, pageH = 297, margin = 15;
+            const isLandscape = pageOrientation === 'landscape';
+            const pageW = isLandscape ? 297 : 210;
+            const pageH = isLandscape ? 210 : 297;
+            const margin = 15;
             let cursorY = margin;
 
             if (showSchoolHeader) {
@@ -1767,50 +2075,209 @@
 
             const availableH = pageH - cursorY - 14;
             const availableW = pageW - margin * 2;
-            const boardSizeMm = count === 1 ? Math.min(availableW * 0.88, availableH * 0.90, 158) : Math.min(availableW * 0.78, (availableH - 26) / 2, 102);
+            const boardSizeMm = isLandscape
+                ? (count === 1 ? Math.min(availableW * 0.75, availableH * 0.90, 145) : Math.min((availableW - 18) / 2, availableH * 0.86, 122))
+                : (count === 1 ? Math.min(availableW * 0.88, availableH * 0.90, 158) : Math.min(availableW * 0.78, (availableH - 26) / 2, 102));
             const cellMm = boardSizeMm / gridSize;
-            const startX = (pageW - boardSizeMm) / 2;
-            let startY = cursorY + Math.max(2, (availableH - (count === 1 ? boardSizeMm : boardSizeMm * 2 + 18)) / 2);
+
+            if (isLandscape && count > 1) {
+                const gapBetween = 16;
+                const totalW = boardSizeMm * count + gapBetween * (count - 1);
+                let startX = (pageW - totalW) / 2;
+                const baseStartY = cursorY + Math.max(2, (availableH - boardSizeMm - 8) / 2);
+
+                generatedPuzzles.forEach((item, pIdx) => {
+                    const matrix = isSolutions ? item.solution : item.puzzle;
+                    const pName = getPuzzleDisplayName(pIdx);
+                    let startY = baseStartY;
+                    doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(71, 85, 105);
+                    doc.text(pName, startX + boardSizeMm / 2, startY + 3.5, { align: 'center' });
+                    startY += 5.5;
+
+                    doc.setFillColor(255, 255, 255); doc.rect(startX, startY, boardSizeMm, boardSizeMm, 'F');
+                    for (let r = 0; r < gridSize; r++) {
+                        for (let c = 0; c < gridSize; c++) {
+                            if (matrix[r][c] !== 0) {
+                                drawSymbolInPDF(doc, symbolMode, matrix[r][c], startX + (c + 0.5) * cellMm, startY + (r + 0.5) * cellMm, cellMm, useColor);
+                            }
+                        }
+                    }
+                    doc.setDrawColor(148, 163, 184); doc.setLineWidth(0.28);
+                    for (let i = 1; i < gridSize; i++) {
+                        doc.line(startX, startY + i * cellMm, startX + boardSizeMm, startY + i * cellMm);
+                        doc.line(startX + i * cellMm, startY, startX + i * cellMm, startY + boardSizeMm);
+                    }
+                    doc.setDrawColor(15, 23, 42); doc.setLineWidth(0.85);
+                    if (hasRegions) {
+                        for (let r = boxR; r < gridSize; r += boxR) doc.line(startX, startY + r * cellMm, startX + boardSizeMm, startY + r * cellMm);
+                        for (let c = boxC; c < gridSize; c += boxC) doc.line(startX + c * cellMm, startY, startX + c * cellMm, startY + boardSizeMm);
+                    }
+                    doc.rect(startX, startY, boardSizeMm, boardSizeMm, 'S');
+                    startX += boardSizeMm + gapBetween;
+                });
+            } else {
+                const startX = (pageW - boardSizeMm) / 2;
+                let startY = cursorY + Math.max(2, (availableH - (count === 1 ? boardSizeMm : boardSizeMm * 2 + 18)) / 2);
+
+                generatedPuzzles.forEach((item, pIdx) => {
+                    const matrix = isSolutions ? item.solution : item.puzzle;
+                    const pName = getPuzzleDisplayName(pIdx);
+                    if (count > 1 || (puzzleNames[pIdx] && puzzleNames[pIdx].trim() !== '' && puzzleNames[pIdx].trim() !== `${t.puzzleLabel} ${pIdx + 1}`)) {
+                        doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(71, 85, 105);
+                        doc.text(pName, pageW / 2, startY + 3.5, { align: 'center' });
+                        startY += 5.5;
+                    }
+                    doc.setFillColor(255, 255, 255); doc.rect(startX, startY, boardSizeMm, boardSizeMm, 'F');
+                    for (let r = 0; r < gridSize; r++) {
+                        for (let c = 0; c < gridSize; c++) {
+                            if (matrix[r][c] !== 0) {
+                                drawSymbolInPDF(doc, symbolMode, matrix[r][c], startX + (c + 0.5) * cellMm, startY + (r + 0.5) * cellMm, cellMm, useColor);
+                            }
+                        }
+                    }
+                    doc.setDrawColor(148, 163, 184); doc.setLineWidth(0.28);
+                    for (let i = 1; i < gridSize; i++) {
+                        doc.line(startX, startY + i * cellMm, startX + boardSizeMm, startY + i * cellMm);
+                        doc.line(startX + i * cellMm, startY, startX + i * cellMm, startY + boardSizeMm);
+                    }
+                    doc.setDrawColor(15, 23, 42); doc.setLineWidth(0.85);
+                    if (hasRegions) {
+                        for (let r = boxR; r < gridSize; r += boxR) doc.line(startX, startY + r * cellMm, startX + boardSizeMm, startY + r * cellMm);
+                        for (let c = boxC; c < gridSize; c += boxC) doc.line(startX + c * cellMm, startY, startX + c * cellMm, startY + boardSizeMm);
+                    }
+                    doc.rect(startX, startY, boardSizeMm, boardSizeMm, 'S');
+                    startY += boardSizeMm + 11;
+                });
+            }
+        }
+
+        function renderCutoutsPdfPage(doc) {
+            const t = I18N[currentLang];
+            const sheetTitle = document.getElementById('doc-title').value.trim() || t.defaultSheetTitle;
+            const useColor = document.getElementById('opt-color-mode').checked;
+            const showSchoolHeader = document.getElementById('opt-school-header').checked;
+            const count = generatedPuzzles.length;
+            const isLandscape = pageOrientation === 'landscape';
+            const pageW = isLandscape ? 297 : 210;
+            const pageH = isLandscape ? 210 : 297;
+            const margin = 15;
+            let cursorY = margin;
+
+            // Calculem exactament la mateixa mida de casella (cellMm) que a la fitxa
+            const showName = document.getElementById('opt-student-name').checked;
+            const showGuide = document.getElementById('opt-symbol-guide').checked;
+            let estCursorY = margin;
+            if (showSchoolHeader) estCursorY += 20;
+            estCursorY += 9;
+            if (showName) estCursorY += 10;
+            if (showGuide) estCursorY += 11;
+            const estAvailableH = pageH - estCursorY - 14;
+            const availableW = pageW - margin * 2;
+            const boardSizeMm = isLandscape
+                ? (count === 1 ? Math.min(availableW * 0.75, estAvailableH * 0.90, 145) : Math.min((availableW - 18) / 2, estAvailableH * 0.86, 122))
+                : (count === 1 ? Math.min(availableW * 0.88, estAvailableH * 0.90, 158) : Math.min(availableW * 0.78, (estAvailableH - 26) / 2, 102));
+            const cellMm = boardSizeMm / gridSize;
+
+            if (showSchoolHeader) {
+                if (cachedLogoDataUrl) { try { doc.addImage(cachedLogoDataUrl, 'PNG', margin, cursorY, 11, 11); } catch (e) {} }
+                const textX = cachedLogoDataUrl ? margin + 14 : margin;
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(30, 41, 59);
+                doc.text("CC Sant Francesc d'Assís - Ferreries", textX, cursorY + 4.5);
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(100, 116, 139);
+                doc.text(t.appMainTitle, textX, cursorY + 9);
+                doc.setFillColor(224, 231, 255); doc.setDrawColor(99, 102, 241);
+                doc.roundedRect(pageW - margin - 34, cursorY + 1, 34, 7.5, 1.5, 1.5, 'FD');
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(67, 56, 202);
+                doc.text(t.lblCutoutsTag, pageW - margin - 17, cursorY + 5.8, { align: 'center' });
+                cursorY += 13; doc.setDrawColor(203, 213, 225); doc.setLineWidth(0.3); doc.line(margin, cursorY, pageW - margin, cursorY); cursorY += 7;
+            }
+
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.setTextColor(15, 23, 42);
+            doc.text(`${sheetTitle} — ${t.lblCutoutsTag}`, pageW / 2, cursorY + 2, { align: 'center' });
+            cursorY += 8;
+
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(71, 85, 105);
+            doc.text(t.lblCutoutsHint, pageW / 2, cursorY + 2, { align: 'center' });
+            cursorY += 10;
+
+            const gap = 3.5; // Separació per poder passar les tisores còmodament
+            const cols = Math.max(1, Math.floor((availableW + gap) / (cellMm + gap)));
 
             generatedPuzzles.forEach((item, pIdx) => {
-                const matrix = isSolutions ? item.solution : item.puzzle;
-                if (count > 1) {
-                    doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(71, 85, 105);
-                    doc.text(`${t.puzzleLabel} ${pIdx + 1}`, pageW / 2, startY + 3.5, { align: 'center' });
-                    startY += 5.5;
-                }
-                doc.setFillColor(255, 255, 255); doc.rect(startX, startY, boardSizeMm, boardSizeMm, 'F');
+                // Comptem quins símbols falten per resoldre aquest sudoku
+                const missing = [];
                 for (let r = 0; r < gridSize; r++) {
                     for (let c = 0; c < gridSize; c++) {
-                        if (matrix[r][c] !== 0) {
-                            drawSymbolInPDF(doc, symbolMode, matrix[r][c], startX + (c + 0.5) * cellMm, startY + (r + 0.5) * cellMm, cellMm, useColor);
+                        if (item.puzzle[r][c] === 0 && item.solution[r][c] !== 0) {
+                            missing.push(item.solution[r][c]);
                         }
                     }
                 }
-                doc.setDrawColor(148, 163, 184); doc.setLineWidth(0.28);
-                for (let i = 1; i < gridSize; i++) {
-                    doc.line(startX, startY + i * cellMm, startX + boardSizeMm, startY + i * cellMm);
-                    doc.line(startX + i * cellMm, startY, startX + i * cellMm, startY + boardSizeMm);
-                }
-                doc.setDrawColor(15, 23, 42); doc.setLineWidth(0.85);
-                if (hasRegions) {
-                    for (let r = boxR; r < gridSize; r += boxR) doc.line(startX, startY + r * cellMm, startX + boardSizeMm, startY + r * cellMm);
-                    for (let c = boxC; c < gridSize; c += boxC) doc.line(startX + c * cellMm, startY, startX + c * cellMm, startY + boardSizeMm);
-                }
-                doc.rect(startX, startY, boardSizeMm, boardSizeMm, 'S');
-                startY += boardSizeMm + 11;
-            });
+                missing.sort((a, b) => a - b);
 
-            doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(148, 163, 184);
-            doc.text(`CC Sant Francesc d'Assís - Ferreries • ${sheetTitle}`, pageW / 2, pageH - 8, { align: 'center' });
+                if (count > 1 || (puzzleNames[pIdx] && puzzleNames[pIdx].trim() !== '' && puzzleNames[pIdx].trim() !== `${t.puzzleLabel} ${pIdx + 1}`)) {
+                    doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(30, 41, 59);
+                    doc.text(`${getPuzzleDisplayName(pIdx)} (${missing.length})`, margin, cursorY + 4);
+                    cursorY += 7;
+                }
+
+                const startX = (pageW - (Math.min(cols, missing.length) * (cellMm + gap) - gap)) / 2;
+                let colIdx = 0;
+                missing.forEach((val) => {
+                    if (cursorY + cellMm > pageH - 16) {
+                        doc.addPage('a4', pageOrientation);
+                        cursorY = margin;
+                        colIdx = 0;
+                    }
+                    const x = (missing.length >= cols ? (pageW - (cols * (cellMm + gap) - gap)) / 2 : startX) + colIdx * (cellMm + gap);
+                    const y = cursorY;
+
+                    // Contorn discontinu per retallar
+                    doc.setFillColor(255, 255, 255);
+                    doc.setDrawColor(100, 116, 139);
+                    doc.setLineWidth(0.3);
+                    if (doc.setLineDashPattern) doc.setLineDashPattern([1.5, 1.5], 0);
+                    doc.rect(x, y, cellMm, cellMm, 'FD');
+                    if (doc.setLineDashPattern) doc.setLineDashPattern([], 0);
+
+                    drawSymbolInPDF(doc, symbolMode, val, x + cellMm / 2, y + cellMm / 2, cellMm, useColor);
+
+                    colIdx++;
+                    if (colIdx >= cols) {
+                        colIdx = 0;
+                        cursorY += cellMm + gap;
+                    }
+                });
+                if (colIdx > 0) cursorY += cellMm + gap;
+                cursorY += 8;
+            });
         }
 
-        function downloadPDF(mode) {
+        async function downloadPDF(mode) {
             if (!window.jspdf || !window.jspdf.jsPDF) { showToast('Error carregant la llibreria PDF'); return; }
-            const doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-            if (mode === 'combined') { renderPdfPage(doc, false); doc.addPage('a4', 'portrait'); renderPdfPage(doc, true); }
-            else if (mode === 'worksheet') renderPdfPage(doc, false);
-            else renderPdfPage(doc, true);
+            const useColor = document.getElementById('opt-color-mode').checked;
+            await preloadPdfSymbols(symbolMode, useColor);
+
+            const doc = new window.jspdf.jsPDF({ orientation: pageOrientation, unit: 'mm', format: 'a4' });
+            const includeCutouts = document.getElementById('opt-cutouts')?.checked;
+
+            if (mode === 'combined') {
+                renderPdfPage(doc, false);
+                if (includeCutouts) {
+                    doc.addPage('a4', pageOrientation);
+                    renderCutoutsPdfPage(doc);
+                }
+                doc.addPage('a4', pageOrientation);
+                renderPdfPage(doc, true);
+            } else if (mode === 'worksheet') {
+                renderPdfPage(doc, false);
+                if (includeCutouts) {
+                    doc.addPage('a4', pageOrientation);
+                    renderCutoutsPdfPage(doc);
+                }
+            } else {
+                renderPdfPage(doc, true);
+            }
 
             const t = I18N[currentLang];
             const safeTitle = (document.getElementById('doc-title').value.trim() || t.defaultSheetTitle).toLowerCase().replace(/[^a-z0-9àèéíòóúüçñ_-]+/gi, '_');
