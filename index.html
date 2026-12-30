@@ -1641,6 +1641,11 @@
            7. EXPORTACIÓ A PDF A4 (AMB SUPORT PER A IMATGES PRÒPIES)
            ========================================================================= */
         function handleLogoFallback(img) {
+            if (!img.dataset.triedAlt) {
+                img.dataset.triedAlt = '1';
+                img.src = './logo%20amb%20lletres.png';
+                return;
+            }
             img.onerror = null;
             img.src = SFA_LOGO_SVG_URI;
         }
